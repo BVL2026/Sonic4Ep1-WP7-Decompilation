@@ -38,13 +38,25 @@ jobs:
           else
             cp -R temp_content/* Sonic4Episode1.Shared/Content/
           fi
-
-      - name: Convert WMA Audio to AAC
+      - name: Convert WMA Audio to AAC & Fill Missing WAVs
         run: |
+          grep -oE 'Content\\SOUND\\[^"<]+\.wav' Sonic4Episode1.Shared/Sonic4Episode1.projitems | tr '\\' '/' | while read -r relpath; do
+            fullpath="Sonic4Episode1.Shared/$relpath"
+            if [ ! -f "$fullpath" ]; then
+              mkdir -p "$(dirname "$fullpath")"
+              base="${fullpath%.*}"
+              if [ -f "${base}.wma" ]; then
+                ffmpeg -nostdin -y -i "${base}.wma" "$fullpath"
+              else
+                ffmpeg -nostdin -y -f lavfi -i anullsrc=r=44100:cl=mono -t 0.1 "$fullpath"
+              fi
+            fi
+          done
           find Sonic4Episode1.Shared/Content -type f -iname "*.wma" | while read -r f; do
             ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.aac"
             rm -f "$f"
           done
+
 
       - name: Build Unsigned iOS App
         run: |
