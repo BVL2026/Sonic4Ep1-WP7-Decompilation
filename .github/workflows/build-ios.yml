@@ -1,0 +1,69 @@
+name: Build Sonic 4 iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-ios.yml'
+      - 'Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj'
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install iOS Workload & FFmpeg
+        run: |
+          dotnet workload install ios
+          brew install ffmpeg
+
+      - name: Download & Extract Content.zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download V1.0v1.0 -p "Content.zip"
+          mkdir -p temp_content
+          unzip -q Content.zip -d temp_content
+          mkdir -p Sonic4Episode1.iOS/Content
+          if [ -d "temp_content/Content" ]; then
+            cp -R temp_content/Content/* Sonic4Episode1.iOS/Content/
+          else
+            cp -R temp_content/* Sonic4Episode1.iOS/Content/
+          fi
+
+      - name: Convert WMA Audio to AAC
+        run: |
+          find Sonic4Episode1.iOS/Content -type f -iname "*.wma" | while read -r f; do
+            ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.aac"
+            rm -f "$f"
+          done
+
+      - name: Build Unsigned iOS App
+        run: |
+          dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
+            -c Release \
+            -f net8.0-ios \
+            -r ios-arm64 \
+            -p:BuildIpa=false \
+            -p:EnableCodeSigning=false
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p ipa_out/Payload
+          APP_PATH=$(find Sonic4Episode1.iOS/bin -name "*.app" | head -n 1)
+          cp -R "$APP_PATH" ipa_out/Payload/
+          cd ipa_out && zip -qr ../Sonic4Ep1-Unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic4Ep1-Unsigned-IPA
+          path: Sonic4Ep1-Unsigned.ipa
