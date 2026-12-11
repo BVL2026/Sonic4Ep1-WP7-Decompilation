@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -32,16 +32,16 @@ jobs:
           gh release download V1.0v1.0 -p "Content.zip"
           mkdir -p temp_content
           unzip -q Content.zip -d temp_content
-          mkdir -p Sonic4Episode1.iOS/Content
+          mkdir -p Sonic4Episode1.Shared/Content
           if [ -d "temp_content/Content" ]; then
-            cp -R temp_content/Content/* Sonic4Episode1.iOS/Content/
+            cp -R temp_content/Content/* Sonic4Episode1.Shared/Content/
           else
-            cp -R temp_content/* Sonic4Episode1.iOS/Content/
+            cp -R temp_content/* Sonic4Episode1.Shared/Content/
           fi
 
       - name: Convert WMA Audio to AAC
         run: |
-          find Sonic4Episode1.iOS/Content -type f -iname "*.wma" | while read -r f; do
+          find Sonic4Episode1.Shared/Content -type f -iname "*.wma" | while read -r f; do
             ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.aac"
             rm -f "$f"
           done
