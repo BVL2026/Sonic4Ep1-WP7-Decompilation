@@ -18,7 +18,7 @@ jobs:
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '9.0.x'
 
       - name: Install iOS Workload & FFmpeg
         run: |
@@ -50,7 +50,7 @@ jobs:
         run: |
           dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
             -c Release \
-            -f net8.0-ios \
+            -f net9.0-ios \
             -r ios-arm64 \
             -p:BuildIpa=false \
             -p:EnableCodeSigning=false
