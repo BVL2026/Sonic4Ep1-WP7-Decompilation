@@ -38,6 +38,7 @@ jobs:
           else
             cp -R temp_content/* Sonic4Episode1.Shared/Content/
           fi
+
       - name: Convert WMA Audio to AAC & Fill Missing WAVs
         run: |
           grep -oE 'Content\\SOUND\\[^"<]+\.wav' Sonic4Episode1.Shared/Sonic4Episode1.projitems | tr '\\' '/' | while read -r relpath; do
@@ -56,11 +57,13 @@ jobs:
             ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.aac"
             rm -f "$f"
           done
+
       - name: Build Unsigned iOS App
         run: |
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          XCODE_VER=$(xcodebuild -version | head -n 1 | awk '{print $2}')
           for f in /Users/runner/.dotnet/packs/Microsoft.iOS.Sdk.*/*/Versions.plist; do
-            [ -f "$f" ] && /usr/libexec/PlistBuddy -c "Set :XcodeVersion 26.6" "$f" || true
+            [ -f "$f" ] && /usr/libexec/PlistBuddy -c "Set :XcodeVersion $XCODE_VER" "$f" || true
           done
           dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
             -c Release \
