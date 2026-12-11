@@ -53,7 +53,8 @@ jobs:
             -f net10.0-ios \
             -r ios-arm64 \
             -p:BuildIpa=false \
-            -p:EnableCodeSigning=false
+            -p:EnableCodeSigning=false \
+                        -p:_SkipXcodeVersionCheck=true
 
       - name: Package Unsigned IPA
         run: |
