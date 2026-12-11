@@ -24,5 +24,6 @@
     <BundleResource Include="Default.png" Condition="Exists('Default.png')" />
     <BundleResource Include="GameThumbnail.png" Condition="Exists('GameThumbnail.png')" />
     <BundleResource Include="Content\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <BundleResource Include="Content\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
