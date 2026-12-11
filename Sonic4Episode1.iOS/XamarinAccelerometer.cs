@@ -1,17 +1,22 @@
 using System;
 using CoreMotion;
 using Foundation;
-using Microsoft.Devices.Sensors;
-using Microsoft.Xna.Framework;
+using Sonic4Episode1.Abstraction;
 
 namespace Sonic4Episode1.iOS
 {
     public class XamarinAccelerometer : IAccelerometer
     {
         private readonly CMMotionManager _motionManager = new CMMotionManager();
-        public event EventHandler<AccelerometerReadingEventArgs> CurrentValueChanged;
 
-        public void Start()
+        public event EventHandler<AccelerometerChangeEventArgs> ReadingChanged;
+
+        public bool IsSupported()
+        {
+            return _motionManager.AccelerometerAvailable;
+        }
+
+        public bool Initialize()
         {
             if (_motionManager.AccelerometerAvailable && !_motionManager.AccelerometerActive)
             {
@@ -20,27 +25,16 @@ namespace Sonic4Episode1.iOS
                 {
                     if (data != null)
                     {
-                        CurrentValueChanged?.Invoke(this, new AccelerometerReadingEventArgs
+                        ReadingChanged?.Invoke(this, new AccelerometerChangeEventArgs()
                         {
-                            SensorReading = new AccelerometerReading
-                            {
-                                Acceleration = new Vector3(
-                                    (float)data.Acceleration.X,
-                                    (float)data.Acceleration.Y,
-                                    (float)data.Acceleration.Z)
-                            }
+                            X = data.Acceleration.X,
+                            Y = data.Acceleration.Y,
+                            Z = data.Acceleration.Z
                         });
                     }
                 });
             }
-        }
-
-        public void Stop()
-        {
-            if (_motionManager.AccelerometerActive)
-            {
-                _motionManager.StopAccelerometerUpdates();
-            }
+            return true;
         }
     }
 }
