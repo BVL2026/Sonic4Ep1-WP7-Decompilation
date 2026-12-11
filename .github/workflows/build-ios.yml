@@ -48,13 +48,17 @@ jobs:
 
       - name: Build Unsigned iOS App
         run: |
+          if [ -d "/Applications/Xcode_26.0.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_26.0.app/Contents/Developer
+          fi
           dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
             -c Release \
             -f net10.0-ios \
             -r ios-arm64 \
             -p:BuildIpa=false \
             -p:EnableCodeSigning=false \
-                        -p:_SkipXcodeVersionCheck=true
+            -p:SkipXcodeVersionCheck=true \
+            -p:_SkipXcodeVersionCheck=true
 
       - name: Package Unsigned IPA
         run: |
