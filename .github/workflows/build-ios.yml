@@ -28,6 +28,7 @@ jobs:
       - name: Pull Fixed Game Logic from WanKerr/Sonic4Episode1
         run: |
           git clone --depth 1 https://github.com wankerr_src
+
           if [ -d "wankerr_src/Sonic4Episode1.Shared" ]; then
             rm -rf Sonic4Episode1.Shared/*.cs Sonic4Episode1.Shared/AppMain Sonic4Episode1.Shared/setting Sonic4Episode1.Shared/mpp Sonic4Episode1.Shared/Stubs
             cp -R wankerr_src/Sonic4Episode1.Shared/* Sonic4Episode1.Shared/
