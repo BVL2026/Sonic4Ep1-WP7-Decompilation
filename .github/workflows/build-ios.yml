@@ -61,17 +61,18 @@ jobs:
         run: |
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
           python3 -c '
-          import os
-          for root, dirs, files in os.walk("/Users/runner/.dotnet/packs"):
-              if "Xamarin.Shared.Sdk.targets" in files:
-                  path = os.path.join(root, "Xamarin.Shared.Sdk.targets")
-                  txt = open(path).read()
-                  idx = txt.find("<ValidateXcodeVersion")
-                  if idx != -1:
-                      end = txt.find("/>", idx) + 2
-                      txt = txt[:idx] + txt[end:]
-                      open(path, "w").write(txt)
-                      print("Patched:", path)
+          path = "/Users/runner/.dotnet/packs/Microsoft.iOS.Sdk.net10.0_26.0/26.0.11017/targets/Xamarin.Shared.Sdk.targets"
+          lines = open(path).readlines()
+          print("".join(f"{i+1}: {l}" for i, l in enumerate(lines[2375:2388], 2375)))
+          start = 2381
+          while start > 0 and "<" not in lines[start]:
+              start -= 1
+          end = 2381
+          while end < len(lines) and "/>" not in lines[end] and "</" not in lines[end]:
+              end += 1
+          del lines[start:end+1]
+          open(path, "w").writelines(lines)
+          print(f"Deleted lines {start+1}..{end+1}")
           '
           dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
             -c Release \
