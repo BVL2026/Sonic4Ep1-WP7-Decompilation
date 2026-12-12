@@ -1,0 +1,66 @@
+name: Build Sonic 4 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 & Java 17
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.100'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Android Workload & FFmpeg
+        run: |
+          dotnet workload install android
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Reuse Game Setup & Convert to OGG
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -c '
+          import yaml, subprocess
+          wf = yaml.safe_load(open(".github/workflows/build-ios.yml"))
+          steps = wf["jobs"]["build"]["steps"]
+          for s in steps:
+              if s.get("name") in ["Pull Fixed Game Logic from WanKerr/Sonic4Episode1", "Download & Extract Content.zip", "Convert WMA Audio to M4A & Patch XNB Headers"]:
+                  cmd = s["run"].replace("sed -i \x27\x27", "sed -i").replace("-c:a aac -b:a 128k", "-c:a libvorbis -q:a 5").replace(".m4a", ".ogg")
+                  subprocess.run(["bash", "-e", "-c", cmd], check=True)
+          '
+
+      - name: Setup Android Project & Build APK
+        run: |
+          rm -rf Sonic4Episode1.Android/*.cs Sonic4Episode1.Android/*.csproj Sonic4Episode1.Android/packages.config Sonic4Episode1.Android/Content Sonic4Episode1.Android/Assets
+          mkdir -p Sonic4Episode1.Android/Assets
+          cp -R Sonic4Episode1.Shared/Content Sonic4Episode1.Android/Assets/Content
+          dotnet new android -n Sonic4Episode1.Android -o Sonic4Episode1.Android --force
+          rm -f Sonic4Episode1.Android/MainActivity.cs
+          python3 -c '
+          p = open("Sonic4Episode1.Android/Sonic4Episode1.Android.csproj").read()
+          p = p.replace("</PropertyGroup>", "<AllowUnsafeBlocks>true</AllowUnsafeBlocks><DefineConstants>$(DefineConstants);ANDROID;MONOGAME</DefineConstants></PropertyGroup>\n<Import Project=\"..\\Sonic4Episode1.Shared\\Sonic4Episode1.projitems\" Condition=\"Exists(\x27..\\Sonic4Episode1.Shared\\Sonic4Episode1.projitems\x27)\" />\n<ItemGroup><PackageReference Include=\"MonoGame.Framework.Android\" Version=\"3.8.2.1105\" /><AndroidAsset Include=\"Assets\\Content\\**\\*\" /></ItemGroup>")
+          open("Sonic4Episode1.Android/Sonic4Episode1.Android.csproj", "w").write(p)
+          open("Sonic4Episode1.Android/Activity1.cs", "w").write("using System; using System.IO; using Android.App; using Android.Content.PM; using Android.OS; using Android.Views; using Microsoft.Xna.Framework; using Sonic4ep1; namespace Sonic4Episode1.Android { [Activity(Label=\"Sonic 4 Episode I\", MainLauncher=true, AlwaysRetainTaskState=true, LaunchMode=LaunchMode.SingleInstance, ScreenOrientation=ScreenOrientation.SensorLandscape, ConfigurationChanges=ConfigChanges.Orientation|ConfigChanges.Keyboard|ConfigChanges.KeyboardHidden|ConfigChanges.ScreenSize)] public class Activity1 : AndroidGameActivity { protected override void OnCreate(Bundle b) { base.OnCreate(b); try { var d = GetExternalMediaDirs(); if (d != null && d.Length > 0 && d[0] != null) Directory.CreateDirectory(Path.Combine(d[0].AbsolutePath, \"Mods\")); } catch {} var g = new Sonic4Ep1(); SetContentView(g.Services.GetService(typeof(View)) as View); g.Run(); } } }\n")
+          '
+          dotnet publish Sonic4Episode1.Android/Sonic4Episode1.Android.csproj -c Release -f net10.0-android -p:AndroidPackageFormat=apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic4Ep1-Android-APK
+          path: Sonic4Episode1.Android/bin/Release/net10.0-android/*-Signed.apk
