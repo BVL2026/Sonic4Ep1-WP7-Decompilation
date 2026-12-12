@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
 
     steps:
       - name: Checkout repository
@@ -20,9 +20,9 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Install iOS Workload & FFmpeg
+      - name: Install iOS 18.5 Workload & FFmpeg
         run: |
-          dotnet workload install ios
+          dotnet workload install ios --version 10.0.100 || dotnet workload install ios
           brew install ffmpeg
 
       - name: Download & Extract Content.zip
@@ -57,32 +57,17 @@ jobs:
             ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.aac"
             rm -f "$f"
           done
+
       - name: Build Unsigned iOS App
         run: |
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          sudo mkdir -p /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs
-          sudo rm -rf /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
-          sudo ln -s /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
-          python3 -c '
-          path = "/Users/runner/.dotnet/packs/Microsoft.iOS.Sdk.net10.0_26.0/26.0.11017/targets/Xamarin.Shared.Sdk.targets"
-          lines = open(path).readlines()
-          start = 2381
-          while start > 0 and "<" not in lines[start]:
-              start -= 1
-          end = 2381
-          while end < len(lines) and "/>" not in lines[end]:
-              end += 1
-          del lines[start:end+1]
-          open(path, "w").writelines(lines)
-          print(f"Removed line 2382 ({start+1}..{end+1})")
-          '
           dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
             -c Release \
             -f net10.0-ios \
             -r ios-arm64 \
+            -p:TargetPlatformVersion=18.5 \
             -p:BuildIpa=false \
             -p:EnableCodeSigning=false
-
 
       - name: Package Unsigned IPA
         run: |
