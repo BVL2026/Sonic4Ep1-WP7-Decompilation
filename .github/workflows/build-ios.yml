@@ -183,3 +183,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Sonic4Ep1-Unsigned-IPA
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic4Ep1-Unsigned-IPA
+          path: Sonic4Ep1-Unsigned.ipa
