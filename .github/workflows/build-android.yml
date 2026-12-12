@@ -46,7 +46,7 @@ jobs:
 
       - name: Setup Android Project & Build APK
         run: |
-          rm -rf Sonic4Episode1.Android/*.cs Sonic4Episode1.Android/*.csproj Sonic4Episode1.Android/packages.config Sonic4Episode1.Android/Content Sonic4Episode1.Android/Assets
+          rm -rf Sonic4Episode1.Android/*.cs Sonic4Episode1.Android/*.csproj Sonic4Episode1.Android/packages.config Sonic4Episode1.Android/Content Sonic4Episode1.Android/Assets Sonic4Episode1.Android/Properties
           mkdir -p Sonic4Episode1.Android/Assets
           cp -R Sonic4Episode1.Shared/Content Sonic4Episode1.Android/Assets/Content
           dotnet new android -n Sonic4Episode1.Android -o Sonic4Episode1.Android --framework net10.0-android --force
