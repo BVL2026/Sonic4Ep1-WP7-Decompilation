@@ -24,22 +24,19 @@ jobs:
         run: |
           dotnet workload install ios --version 9.0.306 || dotnet workload install ios
           brew install ffmpeg
-
       - name: Pull Fixed Game Logic from WanKerr/Sonic4Episode1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh repo clone WanKerr/Sonic4Episode1 wankerr_src -- --depth 1
+          ls -la wankerr_src
+          rm -rf Sonic4Episode1.Shared/*
           if [ -d "wankerr_src/Sonic4Episode1.Shared" ]; then
-            rm -rf Sonic4Episode1.Shared/*.cs Sonic4Episode1.Shared/AppMain Sonic4Episode1.Shared/setting Sonic4Episode1.Shared/mpp Sonic4Episode1.Shared/Stubs
             cp -R wankerr_src/Sonic4Episode1.Shared/* Sonic4Episode1.Shared/
           elif [ -d "wankerr_src/Sonic4Episode1" ]; then
-            rm -rf Sonic4Episode1.Shared/*.cs Sonic4Episode1.Shared/AppMain Sonic4Episode1.Shared/setting Sonic4Episode1.Shared/mpp Sonic4Episode1.Shared/Stubs
-            cp -R wankerr_src/Sonic4Episode1/*.cs Sonic4Episode1.Shared/ 2>/dev/null || true
-            for d in AppMain setting mpp Stubs; do
-              [ -d "wankerr_src/Sonic4Episode1/$d" ] && cp -R "wankerr_src/Sonic4Episode1/$d" Sonic4Episode1.Shared/
-            done
+            cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
           fi
+          [ -d "wankerr_src/Sonic4Episode1.Abstraction" ] && rm -rf Sonic4Episode1.Abstraction/* && cp -R wankerr_src/Sonic4Episode1.Abstraction/* Sonic4Episode1.Abstraction/ || true
           rm -rf wankerr_src
 
       - name: Download & Extract Content.zip
