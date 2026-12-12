@@ -35,7 +35,7 @@ jobs:
           rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
           sed -i '' 's/.*SetAccelerometer.*/\/\/ removed/g' Sonic4Episode1.iOS/Program.cs
           sed -i '' 's/.*XamarinAccelerometer.*/\/\/ removed/g' Sonic4Episode1.iOS/Program.cs
-          sed -i '' 's/\bExit();/\/\/ Exit/g' Sonic4Episode1.Shared/AppMain.cs
+          sed -i '' 's/Exit();/\/\/ Exit/g' Sonic4Episode1.Shared/AppMain.cs
           python3 -c '
           import glob, re
           keys = set()
