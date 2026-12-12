@@ -78,11 +78,17 @@ jobs:
               "    public static void Pause() => Microsoft.Xna.Framework.Media.MediaPlayer.Pause();",
               "    public static void Resume() => Microsoft.Xna.Framework.Media.MediaPlayer.Resume();",
               "    public static void Stop() => Microsoft.Xna.Framework.Media.MediaPlayer.Stop();",
+              "    public static SongCollection Queue => Microsoft.Xna.Framework.Media.MediaPlayer.Queue;",
               "  }",
               "}"
           ]
           open("Sonic4Episode1.Shared/AssemblyInfo.cs", "w").write("\n".join(out) + "\n")
-          print("Generated Strings count:", len(keys))
+          for p in glob.glob("Sonic4Episode1.Shared/**/*.cs", recursive=True):
+              if p.endswith("AssemblyInfo.cs"): continue
+              t = open(p, errors="ignore").read()
+              if "MediaPlayer." in t:
+                  t = t.replace("MediaPlayer.", "Sonic4ep1.MediaPlayer.")
+                  open(p, "w").write(t)
           '
           rm -rf wankerr_src
 
