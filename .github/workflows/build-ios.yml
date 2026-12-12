@@ -32,6 +32,13 @@ jobs:
           gh repo clone WanKerr/Sonic4Episode1 wankerr_src -- --depth 1
           rm -rf Sonic4Episode1.Shared/*
           cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
+          mkdir -p Sonic4Episode1.Shared/Content
+          if [ -d "wankerr_src/Content" ]; then
+            cp -R wankerr_src/Content/* Sonic4Episode1.Shared/Content/
+          fi
+          if [ -d "wankerr_src/Sonic4Episode1/Content" ]; then
+            cp -R wankerr_src/Sonic4Episode1/Content/* Sonic4Episode1.Shared/Content/
+          fi
           rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
           sed -i '' 's/.*SetAccelerometer.*/\/\/ removed/g' Sonic4Episode1.iOS/Program.cs
           sed -i '' 's/.*XamarinAccelerometer.*/\/\/ removed/g' Sonic4Episode1.iOS/Program.cs
