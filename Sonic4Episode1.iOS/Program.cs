@@ -1,21 +1,22 @@
-﻿using System;
+using System;
 using System.IO;
 using Foundation;
 using UIKit;
+using Sonic4ep1;
 
 namespace Sonic4Episode1.iOS
 {
     [Register("AppDelegate")]
     class Program : UIApplicationDelegate
     {
-        private static Game1 game;
+        private static Sonic4Ep1 game;
 
         internal static void RunGame()
         {
             string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             try
             {
-                game = new Game1();
+                game = new Sonic4Ep1();
                 game.Run();
             }
             catch (Exception ex)
