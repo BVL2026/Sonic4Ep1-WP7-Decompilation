@@ -31,11 +31,8 @@ jobs:
           gh repo clone WanKerr/Sonic4Episode1 wankerr_src -- --depth 1
           rm -rf Sonic4Episode1.Shared/*
           cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
-                 find Sonic4Episode1.Shared -iname "AssemblyInfo.cs" -exec sh -c 'echo "// empty" > "$1"' _ {} \;
-
           rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
-          find wankerr_src/Sonic4Episode1.FNA wankerr_src/Sonic4Episode1.UniversalWindows -name "*.cs" ! -name "Program.cs" ! -iname "AssemblyInfo.cs" -exec cp {} Sonic4Episode1.Shared/ \; 2>/dev/null || true
-          cat << 'EOF' > Sonic4Episode1.Shared/CompatibilityStubs.cs
+          cat << 'EOF' > Sonic4Episode1.Shared/AssemblyInfo.cs
           namespace Sonic4ep1
           {
               public class Strings
