@@ -31,9 +31,39 @@ jobs:
           gh repo clone WanKerr/Sonic4Episode1 wankerr_src -- --depth 1
           rm -rf Sonic4Episode1.Shared/*
           cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
-          rm -f Sonic4Episode1.Shared/Properties/AssemblyInfo.cs
+          find Sonic4Episode1.Shared -iname "AssemblyInfo.cs" -delete
           rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
-          find wankerr_src/Sonic4Episode1.FNA -maxdepth 2 -name "*.cs" ! -name "Program.cs" ! -name "AssemblyInfo.cs" -exec cp {} Sonic4Episode1.Shared/ \;
+          find wankerr_src/Sonic4Episode1.FNA wankerr_src/Sonic4Episode1.UniversalWindows -name "*.cs" ! -name "Program.cs" ! -iname "AssemblyInfo.cs" -exec cp {} Sonic4Episode1.Shared/ \; 2>/dev/null || true
+          cat << 'EOF' > Sonic4Episode1.Shared/CompatibilityStubs.cs
+          namespace Sonic4ep1
+          {
+              public class Strings
+              {
+                  public static string ID_RESUME_CAPTION => "Resume";
+                  public static string ID_RESUME_TEXT => "Resume Game";
+                  public static string ID_LB_UNABLE => "Unavailable";
+                  public static string ID_LB_OFFLINE => "Offline";
+                  public static string ID_LB_NORECORDS => "No Records";
+                  public static string ID_LB_UPDATE => "Update Required";
+                  public static string ID_A_CONT => "Continue";
+                  public static string ID_YES => "Yes";
+                  public static string ID_NO => "No";
+                  public static string ID_OK => "OK";
+              }
+          }
+          namespace Microsoft.Xna.Framework.GamerServices
+          {
+              public enum MessageBoxIcon { None, Error, Warning, Alert }
+              public static class Guide
+              {
+                  public static bool IsVisible => false;
+                  public static bool IsTrialMode { get; set; } = false;
+                  public static System.IAsyncResult BeginShowMessageBox(string title, string text, System.Collections.Generic.IEnumerable<string> buttons, int focusButton, MessageBoxIcon icon, System.AsyncCallback callback, object state) => null;
+                  public static int? EndShowMessageBox(System.IAsyncResult result) => 0;
+                  public static void ShowMarketplace(Microsoft.Xna.Framework.PlayerIndex player) { }
+              }
+          }
+          EOF
           rm -rf wankerr_src
 
       - name: Download & Extract Content.zip
