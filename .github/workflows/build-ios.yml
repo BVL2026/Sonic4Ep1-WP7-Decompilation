@@ -38,7 +38,7 @@ jobs:
           python3 -c '
           import glob, re
           am = open("Sonic4Episode1.Shared/AppMain.cs", errors="ignore").readlines()
-          am = ["// " + l if l.strip() == "Exit();" else l for l in am]
+          am = ["// " + l if "Exit();" in l and "void Exit" not in l else l for l in am]
           open("Sonic4Episode1.Shared/AppMain.cs", "w").writelines(am)
           keys = set()
           for p in glob.glob("Sonic4Episode1.Shared/**/*.cs", recursive=True):
