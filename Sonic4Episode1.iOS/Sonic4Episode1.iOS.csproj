@@ -27,4 +27,7 @@
     <BundleResource Include="Content\**\*" CopyToOutputDirectory="PreserveNewest" />
     <BundleResource Include="Content\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <BundleResource Include="..\Sonic4Episode1.Shared\Content\**\*" Link="Content\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>
