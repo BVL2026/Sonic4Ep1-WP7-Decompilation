@@ -29,14 +29,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh repo clone WanKerr/Sonic4Episode1 wankerr_src -- --depth 1
-          ls -la wankerr_src
           rm -rf Sonic4Episode1.Shared/*
-          if [ -d "wankerr_src/Sonic4Episode1.Shared" ]; then
-            cp -R wankerr_src/Sonic4Episode1.Shared/* Sonic4Episode1.Shared/
-          elif [ -d "wankerr_src/Sonic4Episode1" ]; then
-            cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
-          fi
-          [ -d "wankerr_src/Sonic4Episode1.Abstraction" ] && rm -rf Sonic4Episode1.Abstraction/* && cp -R wankerr_src/Sonic4Episode1.Abstraction/* Sonic4Episode1.Abstraction/ || true
+          cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
+          rm -f Sonic4Episode1.Shared/Properties/AssemblyInfo.cs
+          rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
+          find wankerr_src/Sonic4Episode1.FNA -maxdepth 2 -name "*.cs" ! -name "Program.cs" ! -name "AssemblyInfo.cs" -exec cp {} Sonic4Episode1.Shared/ \;
           rm -rf wankerr_src
 
       - name: Download & Extract Content.zip
