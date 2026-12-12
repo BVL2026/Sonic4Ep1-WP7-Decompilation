@@ -32,23 +32,8 @@ jobs:
           rm -rf Sonic4Episode1.Shared/*
           cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
           rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
+          sed -i '' 's/this\.Exit();/\/\/ Exit/g' Sonic4Episode1.Shared/AppMain.cs
           cat << 'EOF' > Sonic4Episode1.Shared/AssemblyInfo.cs
-          namespace Sonic4ep1
-          {
-              public class Strings
-              {
-                  public static string ID_RESUME_CAPTION => "Resume";
-                  public static string ID_RESUME_TEXT => "Resume Game";
-                  public static string ID_LB_UNABLE => "Unavailable";
-                  public static string ID_LB_OFFLINE => "Offline";
-                  public static string ID_LB_NORECORDS => "No Records";
-                  public static string ID_LB_UPDATE => "Update Required";
-                  public static string ID_A_CONT => "Continue";
-                  public static string ID_YES => "Yes";
-                  public static string ID_NO => "No";
-                  public static string ID_OK => "OK";
-              }
-          }
           namespace Microsoft.Xna.Framework.GamerServices
           {
               public enum MessageBoxIcon { None, Error, Warning, Alert }
@@ -56,12 +41,14 @@ jobs:
               {
                   public static bool IsVisible => false;
                   public static bool IsTrialMode { get; set; } = false;
+                  public static bool IsScreenSaverEnabled { get; set; } = true;
                   public static System.IAsyncResult BeginShowMessageBox(string title, string text, System.Collections.Generic.IEnumerable<string> buttons, int focusButton, MessageBoxIcon icon, System.AsyncCallback callback, object state) => null;
                   public static int? EndShowMessageBox(System.IAsyncResult result) => 0;
                   public static void ShowMarketplace(Microsoft.Xna.Framework.PlayerIndex player) { }
               }
           }
           EOF
+          find wankerr_src -iname "Strings.Designer.cs" -o -iname "MediaPlayer.cs" | head -n 4 | xargs cat >> Sonic4Episode1.Shared/AssemblyInfo.cs 2>/dev/null || true
           rm -rf wankerr_src
 
       - name: Download & Extract Content.zip
