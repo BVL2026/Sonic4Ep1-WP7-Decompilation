@@ -34,36 +34,56 @@ jobs:
           cp -R wankerr_src/Sonic4Episode1/* Sonic4Episode1.Shared/
           rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
           sed -i '' 's/this\.Exit();/\/\/ Exit/g' Sonic4Episode1.Shared/AppMain.cs
-          cat << 'EOF' > Sonic4Episode1.Shared/AssemblyInfo.cs
-          namespace Microsoft.Xna.Framework.GamerServices
-          {
-              public enum MessageBoxIcon { None, Error, Warning, Alert }
-              public static class Guide
-              {
-                  public static bool IsVisible => false;
-                  public static bool IsTrialMode { get; set; } = false;
-                  public static bool IsScreenSaverEnabled { get; set; } = true;
-                  public static System.IAsyncResult BeginShowMessageBox(string title, string text, System.Collections.Generic.IEnumerable<string> buttons, int focusButton, MessageBoxIcon icon, System.AsyncCallback callback, object state) => null;
-                  public static int? EndShowMessageBox(System.IAsyncResult result) => 0;
-                  public static void ShowMarketplace(Microsoft.Xna.Framework.PlayerIndex player) { }
-              }
-          }
-          EOF
-          find wankerr_src -iname "MediaPlayer.cs" ! -path "*/obj/*" -exec cat {} + >> Sonic4Episode1.Shared/AssemblyInfo.cs 2>/dev/null || true
           python3 -c '
-          import glob, xml.etree.ElementTree as ET
-          out = ["namespace Sonic4ep1 { public class Strings { public static System.Globalization.CultureInfo Culture { get; set; }"]
-          seen = set()
-          for p in glob.glob("wankerr_src/**/*.resx", recursive=True):
-              for d in ET.parse(p).getroot().findall("data"):
-                  k = d.attrib.get("name", "")
-                  v = (d.findtext("value") or "").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
-                  if k and k not in seen and k.isidentifier():
-                      seen.add(k)
-                      out.append(f"public static string {k} => \"{v}\";")
-          out.append("} }")
-          open("Sonic4Episode1.Shared/AssemblyInfo.cs", "a").write("\n".join(out) + "\n")
-          print("Generated Strings count:", len(seen))
+          import glob, re
+          keys = set()
+          for p in glob.glob("Sonic4Episode1.Shared/**/*.cs", recursive=True):
+              txt = open(p, errors="ignore").read()
+              keys.update(re.findall(r"\bStrings\.([A-Za-z0-9_]+)", txt))
+          keys.discard("Culture")
+          out = [
+              "using System;",
+              "using System.Collections.Generic;",
+              "using System.Globalization;",
+              "using Microsoft.Xna.Framework;",
+              "using Microsoft.Xna.Framework.Media;",
+              "namespace Microsoft.Xna.Framework.GamerServices {",
+              "  public enum MessageBoxIcon { None, Error, Warning, Alert }",
+              "  public static class Guide {",
+              "    public static bool IsVisible => false;",
+              "    public static bool IsTrialMode { get; set; } = false;",
+              "    public static bool IsScreenSaverEnabled { get; set; } = true;",
+              "    public static IAsyncResult BeginShowMessageBox(string t, string m, IEnumerable<string> b, int f, MessageBoxIcon i, AsyncCallback c, object s) => null;",
+              "    public static int? EndShowMessageBox(IAsyncResult r) => 0;",
+              "    public static void ShowMarketplace(PlayerIndex p) { }",
+              "  }",
+              "}",
+              "namespace Sonic4ep1 {",
+              "  public class Strings {",
+              "    public static CultureInfo Culture { get; set; }",
+          ]
+          for k in sorted(keys):
+              out.append(f"    public static string {k} => \"{k}\";")
+          out += [
+              "  }",
+              "  public static class MediaPlayer {",
+              "    public static MediaState State => Microsoft.Xna.Framework.Media.MediaPlayer.State;",
+              "    public static float Volume { get => Microsoft.Xna.Framework.Media.MediaPlayer.Volume; set => Microsoft.Xna.Framework.Media.MediaPlayer.Volume = value; }",
+              "    public static bool IsRepeating { get => Microsoft.Xna.Framework.Media.MediaPlayer.IsRepeating; set => Microsoft.Xna.Framework.Media.MediaPlayer.IsRepeating = value; }",
+              "    public static bool GameHasControl => Microsoft.Xna.Framework.Media.MediaPlayer.GameHasControl;",
+              "    public static event EventHandler<EventArgs> MediaStateChanged { add => Microsoft.Xna.Framework.Media.MediaPlayer.MediaStateChanged += value; remove => Microsoft.Xna.Framework.Media.MediaPlayer.MediaStateChanged -= value; }",
+              "    public static event EventHandler<EventArgs> ActiveSongChanged { add => Microsoft.Xna.Framework.Media.MediaPlayer.ActiveSongChanged += value; remove => Microsoft.Xna.Framework.Media.MediaPlayer.ActiveSongChanged -= value; }",
+              "    public static void Play(Song song) => Microsoft.Xna.Framework.Media.MediaPlayer.Play(song);",
+              "    public static void Play(SongCollection songs) => Microsoft.Xna.Framework.Media.MediaPlayer.Play(songs);",
+              "    public static void Pause() => Microsoft.Xna.Framework.Media.MediaPlayer.Pause();",
+              "    public static void Resume() => Microsoft.Xna.Framework.Media.MediaPlayer.Resume();",
+              "    public static void Stop() => Microsoft.Xna.Framework.Media.MediaPlayer.Stop();",
+              "    public static SongQueue Queue => Microsoft.Xna.Framework.Media.MediaPlayer.Queue;",
+              "  }",
+              "}"
+          ]
+          open("Sonic4Episode1.Shared/AssemblyInfo.cs", "w").write("\n".join(out) + "\n")
+          print("Generated Strings count:", len(keys))
           '
           rm -rf wankerr_src
 
