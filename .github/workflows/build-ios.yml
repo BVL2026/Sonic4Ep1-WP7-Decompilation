@@ -24,6 +24,7 @@ jobs:
         run: |
           dotnet workload install ios --version 9.0.306 || dotnet workload install ios
           brew install ffmpeg
+
       - name: Pull Fixed Game Logic from WanKerr/Sonic4Episode1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -48,8 +49,22 @@ jobs:
               }
           }
           EOF
-          find wankerr_src \( -iname "*Strings*.cs" -o -iname "Resources.Designer.cs" -o -iname "MediaPlayer.cs" \) ! -path "*/obj/*" -exec cat {} + >> Sonic4Episode1.Shared/AssemblyInfo.cs 2>/dev/null || true
-
+          find wankerr_src -iname "MediaPlayer.cs" ! -path "*/obj/*" -exec cat {} + >> Sonic4Episode1.Shared/AssemblyInfo.cs 2>/dev/null || true
+          python3 -c '
+          import glob, xml.etree.ElementTree as ET
+          out = ["namespace Sonic4ep1 { public class Strings { public static System.Globalization.CultureInfo Culture { get; set; }"]
+          seen = set()
+          for p in glob.glob("wankerr_src/**/*.resx", recursive=True):
+              for d in ET.parse(p).getroot().findall("data"):
+                  k = d.attrib.get("name", "")
+                  v = (d.findtext("value") or "").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+                  if k and k not in seen and k.isidentifier():
+                      seen.add(k)
+                      out.append(f"public static string {k} => \"{v}\";")
+          out.append("} }")
+          open("Sonic4Episode1.Shared/AssemblyInfo.cs", "a").write("\n".join(out) + "\n")
+          print("Generated Strings count:", len(seen))
+          '
           rm -rf wankerr_src
 
       - name: Download & Extract Content.zip
