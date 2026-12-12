@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Sonic4Episode1.iOS.iOS</string>
-	<key>CFBundleIconFiles</key>
-	<array>
-		<string>GameThumbnail.png</string>
-	</array>
+	<string>Sonic 4 Episode I</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.wamwoowam.Sonic4Episode1.iOS</string>
+	<string>com.sega.sonic4ep1</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
 	<key>MinimumOSVersion</key>
 	<string>13.0</string>
 	<key>UISupportedInterfaceOrientations</key>
@@ -38,5 +40,5 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
-</dict
+</dict>
 </plist>
