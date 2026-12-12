@@ -52,6 +52,15 @@ jobs:
           dotnet new android -n Sonic4Episode1.Android -o Sonic4Episode1.Android --framework net10.0-android --force
           rm -f Sonic4Episode1.Android/MainActivity.cs
           python3 -c '
+          import os, re
+          real = {}
+          for r, _, fs in os.walk("Sonic4Episode1.Shared"):
+              for f in fs:
+                  rel = os.path.relpath(os.path.join(r, f), "Sonic4Episode1.Shared").replace("/", "\\")
+                  real[rel.lower()] = rel
+          pi = open("Sonic4Episode1.Shared/Sonic4Episode1.projitems").read()
+          pi = re.sub(r"\$\(MSBuildThisFileDirectory\)([^\"]+)", lambda m: "$(MSBuildThisFileDirectory)" + real.get(m.group(1).lower(), m.group(1)), pi)
+          open("Sonic4Episode1.Shared/Sonic4Episode1.projitems", "w").write(pi)
           p = open("Sonic4Episode1.Android/Sonic4Episode1.Android.csproj").read()
           p = p.replace("</PropertyGroup>", "<AllowUnsafeBlocks>true</AllowUnsafeBlocks><DefineConstants>$(DefineConstants);ANDROID;MONOGAME</DefineConstants></PropertyGroup>\n<Import Project=\"..\\Sonic4Episode1.Shared\\Sonic4Episode1.projitems\" Condition=\"Exists(\x27..\\Sonic4Episode1.Shared\\Sonic4Episode1.projitems\x27)\" />\n<ItemGroup><PackageReference Include=\"MonoGame.Framework.Android\" Version=\"3.8.2.1105\" /><AndroidAsset Include=\"Assets\\Content\\**\\*\" /></ItemGroup>")
           open("Sonic4Episode1.Android/Sonic4Episode1.Android.csproj", "w").write(p)
