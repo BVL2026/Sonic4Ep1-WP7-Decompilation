@@ -48,7 +48,8 @@ jobs:
               }
           }
           EOF
-          find wankerr_src -iname "Strings.Designer.cs" -o -iname "MediaPlayer.cs" | head -n 4 | xargs cat >> Sonic4Episode1.Shared/AssemblyInfo.cs 2>/dev/null || true
+          find wankerr_src \( -iname "*Strings*.cs" -o -iname "Resources.Designer.cs" -o -iname "MediaPlayer.cs" \) ! -path "*/obj/*" -exec cat {} + >> Sonic4Episode1.Shared/AssemblyInfo.cs 2>/dev/null || true
+
           rm -rf wankerr_src
 
       - name: Download & Extract Content.zip
