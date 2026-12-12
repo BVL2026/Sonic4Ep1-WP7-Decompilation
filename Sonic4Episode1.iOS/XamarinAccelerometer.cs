@@ -27,10 +27,11 @@ namespace Sonic4Episode1.iOS
                     {
                         ReadingChanged?.Invoke(this, new AccelerometerChangeEventArgs()
                         {
-                            X = (float)data.Acceleration.X,
-                            Y = (float)data.Acceleration.Y,
+                            X = (float)data.Acceleration.Y,
+                            Y = (float)(-data.Acceleration.X),
                             Z = (float)data.Acceleration.Z
                         });
+
                     }
                 });
             }
