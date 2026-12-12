@@ -35,9 +35,11 @@ jobs:
           rm -f Sonic4Episode1.iOS/XamarinAccelerometer.cs
           sed -i '' 's/.*SetAccelerometer.*/\/\/ removed/g' Sonic4Episode1.iOS/Program.cs
           sed -i '' 's/.*XamarinAccelerometer.*/\/\/ removed/g' Sonic4Episode1.iOS/Program.cs
-          sed -i '' 's/^\([[:space:]]*\)Exit();/\1\/\/ Exit/g' Sonic4Episode1.Shared/AppMain.cs
           python3 -c '
           import glob, re
+          am = open("Sonic4Episode1.Shared/AppMain.cs", errors="ignore").readlines()
+          am = ["// " + l if l.strip() == "Exit();" else l for l in am]
+          open("Sonic4Episode1.Shared/AppMain.cs", "w").writelines(am)
           keys = set()
           for p in glob.glob("Sonic4Episode1.Shared/**/*.cs", recursive=True):
               txt = open(p, errors="ignore").read()
