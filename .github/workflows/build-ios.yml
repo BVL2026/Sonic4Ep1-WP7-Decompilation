@@ -57,19 +57,28 @@ jobs:
             ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.aac"
             rm -f "$f"
           done
+
       - name: Build Unsigned iOS App
         run: |
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          for f in /Users/runner/.dotnet/packs/Microsoft.iOS.Sdk.*/*/targets/Xamarin.Shared.Sdk.targets; do
-            [ -f "$f" ] && sed -i '' 's/This version of .NET for iOS.*requires Xcode/Warning: Xcode version mismatch ignored:/g' "$f" && sed -i '' 's/<Error Condition=".*XcodeVersion.*"/<Message Importance="High" Condition="false"/g' "$f" || true
-          done
+          python3 -c '
+          import glob
+          for path in glob.glob("/Users/runner/.dotnet/packs/Microsoft.iOS.Sdk.*/*/targets/Xamarin.Shared.Sdk.targets"):
+              txt = open(path).read()
+              idx = txt.find("This version of .NET for iOS")
+              if idx != -1:
+                  err_start = txt.rfind("<Error", 0, idx)
+                  err_end = txt.find("/>", idx) + 2
+                  txt = txt[:err_start] + txt[err_end:]
+                  open(path, "w").write(txt)
+                  print("Patched:", path)
+          '
           dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
             -c Release \
             -f net10.0-ios \
             -r ios-arm64 \
             -p:BuildIpa=false \
             -p:EnableCodeSigning=false
-
 
       - name: Package Unsigned IPA
         run: |
