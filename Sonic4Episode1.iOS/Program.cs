@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using Foundation;
 using UIKit;
 
@@ -7,21 +8,28 @@ namespace Sonic4Episode1.iOS
     [Register("AppDelegate")]
     class Program : UIApplicationDelegate
     {
-        private static Sonic4Ep1 game;
+        private static Game1 game;
 
         internal static void RunGame()
         {
-            game = new Sonic4Ep1();
-            game.SetAccelerometer(new XamarinAccelerometer());
+            game = new Game1();
             game.Run();
         }
 
-        /// <summary>
-        /// The main entry point for the application.
-        /// </summary>
         static void Main(string[] args)
         {
-            UIApplication.Main(args, null, "AppDelegate");
+            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            Directory.CreateDirectory(Path.Combine(docs, "Mods"));
+            File.WriteAllText(Path.Combine(docs, "status.txt"), "Started at " + DateTime.Now);
+            try
+            {
+                UIApplication.Main(args, null, typeof(Program));
+            }
+            catch (Exception ex)
+            {
+                File.WriteAllText(Path.Combine(docs, "crash.txt"), ex.ToString());
+                throw;
+            }
         }
 
         public override void FinishedLaunching(UIApplication app)
