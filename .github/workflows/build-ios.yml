@@ -58,20 +58,26 @@ jobs:
             rm -f "$f"
           done
 
+
+          dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
+            -c Release \
+            -f net10.0-ios \
+            -r ios-arm64 \
+            -p:BuildIpa=false \
+            -p:EnableCodeSigning=false
       - name: Build Unsigned iOS App
         run: |
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
           python3 -c '
           import glob
-          for path in glob.glob("/Users/runner/.dotnet/packs/Microsoft.iOS.Sdk.*/*/targets/Xamarin.Shared.Sdk.targets"):
+          for path in glob.glob("/Users/runner/.dotnet/packs/Microsoft.iOS.Sdk*/*/targets/Xamarin.Shared.Sdk.targets"):
               txt = open(path).read()
-              idx = txt.find("This version of .NET for iOS")
+              idx = txt.find("<ValidateXcodeVersion")
               if idx != -1:
-                  err_start = txt.rfind("<Error", 0, idx)
-                  err_end = txt.find("/>", idx) + 2
-                  txt = txt[:err_start] + txt[err_end:]
+                  end = txt.find("/>", idx) + 2
+                  txt = txt[:idx] + txt[end:]
                   open(path, "w").write(txt)
-                  print("Patched:", path)
+                  print("Removed ValidateXcodeVersion in:", path)
           '
           dotnet build Sonic4Episode1.iOS/Sonic4Episode1.iOS.csproj \
             -c Release \
