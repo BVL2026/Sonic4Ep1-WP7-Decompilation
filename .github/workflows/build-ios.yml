@@ -40,7 +40,7 @@ jobs:
             cp -R temp_content/* Sonic4Episode1.Shared/Content/
           fi
 
-      - name: Convert WMA Audio to AAC & Fill Missing WAVs
+      - name: Convert WMA Audio to M4A & Patch XNB Headers
         run: |
           grep -oE 'Content\\SOUND\\[^"<]+\.wav' Sonic4Episode1.Shared/Sonic4Episode1.projitems | tr '\\' '/' | while read -r relpath; do
             fullpath="Sonic4Episode1.Shared/$relpath"
@@ -55,9 +55,21 @@ jobs:
             fi
           done
           find Sonic4Episode1.Shared/Content -type f -iname "*.wma" | while read -r f; do
-            ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.aac"
+            ffmpeg -nostdin -y -i "$f" -c:a aac -b:a 128k "${f%.*}.m4a"
             rm -f "$f"
           done
+          python3 -c '
+          import os
+          for root, _, files in os.walk("Sonic4Episode1.Shared/Content"):
+              for fn in files:
+                  if fn.lower().endswith(".xnb"):
+                      p = os.path.join(root, fn)
+                      data = open(p, "rb").read()
+                      if b".wma" in data or b".WMA" in data:
+                          data = data.replace(b".wma", b".m4a").replace(b".WMA", b".m4a")
+                          open(p, "wb").write(data)
+                          print("Patched XNB:", p)
+          '
 
       - name: Build Unsigned iOS App
         run: |
