@@ -60,6 +60,9 @@ jobs:
       - name: Build Unsigned iOS App
         run: |
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          sudo mkdir -p /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs
+          SDK_SRC=$(find /Library/Developer/CommandLineTools/SDKs /Applications -maxdepth 6 -name "MacOSX*.sdk" 2>/dev/null | head -n 1)
+          [ -n "$SDK_SRC" ] && [ ! -e "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ] && sudo ln -s "$SDK_SRC" /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk || true
           python3 -c '
           path = "/Users/runner/.dotnet/packs/Microsoft.iOS.Sdk.net10.0_26.0/26.0.11017/targets/Xamarin.Shared.Sdk.targets"
           lines = open(path).readlines()
