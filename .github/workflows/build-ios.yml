@@ -266,6 +266,18 @@ jobs:
                   subprocess.run([mgcb_bin, "/@:build_audio.mgcb"], cwd=sound_dir, check=False)
                   shutil.rmtree(os.path.join(sound_dir, "obj_mgcb"), ignore_errors=True)
                   print(f"Compiled {added} audio files in {sound_dir}")
+                                    shutil.rmtree(os.path.join(sound_dir, "obj_mgcb"), ignore_errors=True)
+                  print(f"Compiled {added} audio files in {sound_dir}")
+                  for fn in os.listdir(sound_dir):
+                      if fn.startswith("S4EP1_") and fn.endswith(".xnb"):
+                          track = os.path.splitext(fn)[0]
+                          sub = os.path.join(sound_dir, track)
+                          os.makedirs(sub, exist_ok=True)
+                          shutil.copy2(os.path.join(sound_dir, fn), os.path.join(sub, "Intro.xnb"))
+                          ogg_src = os.path.join(sound_dir, track + ".ogg")
+                          if os.path.exists(ogg_src):
+                              shutil.copy2(ogg_src, os.path.join(sub, "Intro.ogg"))
+                  print("Created TrackName/Intro.xnb + Intro.ogg folders for all BGM tracks")
           EOF
 
 
