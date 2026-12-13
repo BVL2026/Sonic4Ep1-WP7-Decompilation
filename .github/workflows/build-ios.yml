@@ -163,6 +163,22 @@ jobs:
                           data = data.replace(b".wma", b".m4a").replace(b".WMA", b".m4a")
                           open(p, "wb").write(data)
           '
+      - name: Patch iOS Save Path
+        run: |
+          python3 - << 'EOF'
+          import glob
+          for path in glob.glob("Sonic4Episode1.Shared/**/*.cs", recursive=True):
+              with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                  src = f.read()
+              if '"sonic4_ep1.xml"' in src:
+                  patched = src.replace(
+                      '"sonic4_ep1.xml"',
+                      'System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments), "sonic4_ep1.xml")'
+                  )
+                  with open(path, "w", encoding="utf-8") as f:
+                      f.write(patched)
+                  print(f"Patched save path in {path}")
+          EOF
 
       - name: Build Unsigned iOS App
         run: |
@@ -183,27 +199,16 @@ jobs:
           python3 - << 'EOF'
           import glob, os, shutil, subprocess
 
-          # 1. Redirect sonic4_ep1.xml save/load path to iOS Documents folder
-          for path in glob.glob("Sonic4Episode1.Shared/**/*.cs", recursive=True):
-              with open(path, "r", encoding="utf-8", errors="ignore") as f:
-                  src = f.read()
-              if '"sonic4_ep1.xml"' in src:
-                  patched = src.replace(
-                      '"sonic4_ep1.xml"',
-                      'System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments), "sonic4_ep1.xml")'
-                  )
-                  with open(path, "w", encoding="utf-8") as f:
-                      f.write(patched)
-                  print(f"Patched save path in {path}")
+          # 1. Find SOUND directory inside Payload/*.app/Content or Sonic4Episode1.iOS/Content
+          candidates = glob.glob("**/Content/SOUND", recursive=True)
+          print("Found SOUND dirs:", candidates)
 
-          # 2. Ensure SND_BGM_NEW.inf exists and compile SOUND audio into MonoGame iOS .xnb files
-          sound_dir = "Sonic4Episode1.iOS/Content/SOUND"
-          if os.path.isdir(sound_dir):
+          for sound_dir in candidates:
               bgm_inf = os.path.join(sound_dir, "SND_BGM.inf")
               bgm_new = os.path.join(sound_dir, "SND_BGM_NEW.inf")
               if os.path.exists(bgm_inf) and not os.path.exists(bgm_new):
                   shutil.copy2(bgm_inf, bgm_new)
-                  print("Copied SND_BGM.inf -> SND_BGM_NEW.inf")
+                  print(f"Copied SND_BGM.inf -> {bgm_new}")
 
               # Convert any .wma or .m4a files to .ogg so MonoGame's OggImporter compiles them cleanly on macOS
               for root, _, files in os.walk(sound_dir):
@@ -260,7 +265,7 @@ jobs:
                       f.write("\n".join(mgcb_lines))
                   subprocess.run([mgcb_bin, "/@:build_audio.mgcb"], cwd=sound_dir, check=False)
                   shutil.rmtree(os.path.join(sound_dir, "obj_mgcb"), ignore_errors=True)
-                  print(f"Compiled {added} audio files with MGCB")
+                  print(f"Compiled {added} audio files in {sound_dir}")
           EOF
 
 
